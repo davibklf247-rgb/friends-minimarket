@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friend's Minimarket</title>
+  <style>
+    :root {
+      --bg: #0b111d;
+      --surface: #121b2e;
+      --surface-2: #18233a;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --no: #ef4444;
+      --no-soft: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(700px 380px at 90% 15%, rgba(34, 197, 94, 0.08), transparent 55%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(24, 35, 58, 0.92), rgba(18, 27, 46, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge.ok {
+      background: var(--ok-soft);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .badge.no {
+      background: var(--no-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .info-box {
+      background: rgba(11, 17, 29, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .info-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .info-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .controls {
+      margin-top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+    }
+
+    input[type="search"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="search"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .select-wrap { flex: 0 0 190px; }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:hover { color: var(--text); border-color: rgba(148, 163, 184, 0.4); }
+    .chip.active {
+      background: var(--accent-soft);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 2px 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .prod-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+      line-height: 1.25;
+    }
+    .price {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: #7dd3fc;
+      white-space: nowrap;
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 9px;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .cat {
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .status-pill {
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .status-pill.ok { background: var(--ok-soft); color: #86efac; }
+    .status-pill.no { background: var(--no-soft); color: #fca5a5; }
+
+    .empty {
+      text-align: center;
+      padding: 36px 18px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">🛒</div>
+          <div>
+            <h1 id="negozio">Friend's Minimarket</h1>
+            <p class="subtitle">Catalogo e disponibilità aggiornati in tempo reale</p>
+          </div>
+        </div>
+        <div id="stato" class="badge no">CARICAMENTO</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-label">Orari</div>
+          <div id="orari" class="info-value">In aggiornamento...</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Indirizzo</div>
+          <div id="indirizzo" class="info-value">In aggiornamento...</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-row">
+          <div class="search-wrap">
+            <input id="cerca" type="search" placeholder="Cerca prodotto, marca o categoria..." autocomplete="off" />
+          </div>
+          <div class="select-wrap">
+            <select id="ordina" aria-label="Ordina prodotti">
+              <option value="default">Ordine: predefinito</option>
+              <option value="nome-asc">Nome (A → Z)</option>
+              <option value="prezzo-asc">Prezzo (crescente)</option>
+              <option value="prezzo-desc">Prezzo (decrescente)</option>
+              <option value="disp">Disponibili prima</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips" id="categorie">
+          <button class="chip active" data-cat="tutte">Tutte</button>
+          <button class="chip" data-disp="ok">Solo disponibili</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="stats">
+      <span id="conteggio">Caricamento catalogo...</span>
+      <span id="aggiornato"></span>
+    </div>
+
+    <main id="lista" class="grid"></main>
+
+    <footer>
+      Dati sincronizzati da Google Sheets · Aggiornamento automatico all'apertura
+    </footer>
+  </div>
+
+  <script>
+    const CONFIG_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRR_MCQaO8JaM1Ld7GASAM44627pqFtmg5mPKPbTXj6465vdKVruELKivpPjGFWFoc3OqQruGuZV1Hn/pub?gid=1035775244&single=true&output=csv";
+    const PRODOTTI_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRR_MCQaO8JaM1Ld7GASAM44627pqFtmg5mPKPbTXj6465vdKVruELKivpPjGFWFoc3OqQruGuZV1Hn/pub?gid=0&single=true&output=csv";
+
+    let prodotti = [];
+    let categoriaAttiva = "tutte";
+    let soloDisponibili = false;
+
+    function parseCSV(text) {
+      const rows = text.trim().split(/\r?\n/).map(r =>
+        r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").trim())
+      );
+      const headers = (rows.shift() || []).map(h => h.toLowerCase());
+      return rows.filter(r => r.some(Boolean)).map(r =>
+        Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ""]))
+      );
+    }
+
+    function parsePrezzo(val) {
+      const n = parseFloat(String(val || "").replace(",", ".").replace(/[^\d.]/g, ""));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function isDisponibile(p) {
+      const disp = String(p.disponibilita || p.stato || "").toLowerCase();
+      if (disp) return disp.includes("dispon") || disp === "ok" || disp === "si" || disp === "sì" || disp === "1";
+      const q = parseFloat(String(p.quantita || p.qty || "0").replace(",", "."));
+      return Number.isFinite(q) && q > 0;
+    }
+
+    function aggiornaStato(cfg) {
+      const nome = cfg.nome || "Friend's Minimarket";
+      const orari = cfg.orari || "";
+      const indirizzo = cfg.indirizzo || "";
+
+      document.getElementById("negozio").textContent = nome;
+      document.title = nome;
+      document.getElementById("orari").textContent = orari || "Non specificati";
+      document.getElementById("indirizzo").textContent = indirizzo || "Non specificato";
+
+      const badge = document.getElementById("stato");
+      const ora = new Date();
+      const minuti = ora.getHours() * 60 + ora.getMinutes();
+      const match = orari.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+      let aperto = false;
+
+      if (match) {
+        const start = (+match[1]) * 60 + (+match[2]);
+        const end = (+match[3]) * 60 + (+match[4]);
+        aperto = end >= start ? (minuti >= start && minuti <= end) : (minuti >= start || minuti <= end);
+      }
+
+      badge.textContent = aperto ? "APERTO ORA" : "CHIUSO";
+      badge.className = "badge " + (aperto ? "ok" : "no");
+    }
+
+    function buildCategorie() {
+      const wrap = document.getElementById("categorie");
+      const cats = [...new Set(prodotti.map(p => (p.categoria || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "it"));
+
+      wrap.innerHTML = `
+        <button class="chip ${categoriaAttiva === "tutte" && !soloDisponibili ? "active" : ""}" data-action="all">Tutte</button>
+        <button class="chip ${soloDisponibili ? "active" : ""}" data-action="avail">Disponibili</button>
+        ${cats.map(c => `<button class="chip ${categoriaAttiva === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}
+      `;
+
+      wrap.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.action === "all") {
+            categoriaAttiva = "tutte";
+            soloDisponibili = false;
+          } else if (btn.dataset.action === "avail") {
+            soloDisponibili = !soloDisponibili;
+          } else if (btn.dataset.cat) {
+            categoriaAttiva = categoriaAttiva === btn.dataset.cat ? "tutte" : btn.dataset.cat;
+          }
+          buildCategorie();
+          render();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function render() {
+      const q = document.getElementById("cerca").value.toLowerCase().trim();
+      const sort = document.getElementById("ordina").value;
+      const lista = document.getElementById("lista");
+
+      let filtrati = prodotti.filter(p => {
+        const nome = (p.nome || p.prodotto || "").toLowerCase();
+        const cat = (p.categoria || "").toLowerCase();
+        const okMatch = !q || nome.includes(q) || cat.includes(q);
+        const catMatch = categoriaAttiva === "tutte" || (p.categoria || "").trim() === categoriaAttiva;
+        const dispMatch = !soloDisponibili || isDisponibile(p);
+        return okMatch && catMatch && dispMatch;
+      });
+
+      if (sort === "nome-asc") {
+        filtrati.sort((a, b) => (a.nome || a.prodotto || "").localeCompare(b.nome || b.prodotto || "", "it"));
+      } else if (sort === "prezzo-asc") {
+        filtrati.sort((a, b) => (parsePrezzo(a.prezzo) ?? 999999) - (parsePrezzo(b.prezzo) ?? 999999));
+      } else if (sort === "prezzo-desc") {
+        filtrati.sort((a, b) => (parsePrezzo(b.prezzo) ?? -1) - (parsePrezzo(a.prezzo) ?? -1));
+      } else if (sort === "disp") {
+        filtrati.sort((a, b) => Number(isDisponibile(b)) - Number(isDisponibile(a)));
+      }
+
+      const dispCount = filtrati.filter(isDisponibile).length;
+      document.getElementById("conteggio").textContent = `${filtrati.length} prodotti mostrati · ${dispCount} disponibili`;
+
+      if (!filtrati.length) {
+        lista.innerHTML = `<div class="empty">Nessun prodotto trovato con i filtri attivi.</div>`;
+        return;
+      }
+
+      lista.innerHTML = filtrati.map(p => {
+        const nome = p.nome || p.prodotto || "Prodotto";
+        const prezzoNum = parsePrezzo(p.prezzo);
+        const prezzoTxt = prezzoNum !== null ? `${prezzoNum.toFixed(2).replace(".", ",")} €` : (p.prezzo ? `${p.prezzo} €` : "—");
+        const cat = p.categoria || "Generale";
+        const ok = isDisponibile(p);
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div class="prod-name">${escapeHtml(nome)}</div>
+              <div class="price">${escapeHtml(prezzoTxt)}</div>
+            </div>
+            <div class="card-bottom">
+              <span class="cat">${escapeHtml(cat)}</span>
+              <span class="status-pill ${ok ? "ok" : "no"}">${ok ? "Disponibile" : "Esaurito"}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function init() {
+      try {
+        const [rCfg, rProd] = await Promise.all([fetch(CONFIG_CSV), fetch(PRODOTTI_CSV)]);
+        const cfgRows = parseCSV(await rCfg.text());
+        if (cfgRows[0]) aggiornaStato(cfgRows[0]);
+        prodotti = parseCSV(await rProd.text());
+        buildCategorie();
+        render();
+        document.getElementById("aggiornato").textContent = "Aggiornato alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        document.getElementById("stato").textContent = "CHIUSO";
+        document.getElementById("conteggio").textContent = "Impossibile caricare i fogli CSV.";
+      }
+    }
+
+    document.getElementById("cerca").addEventListener("input", render);
+    document.getElementById("ordina").addEventListener("change", render);
+    init();
+  </script>
+</body>
+</html>
