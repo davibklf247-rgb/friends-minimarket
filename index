@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimarket</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700; }
+    .ok { background: #16a34a; color: #fff; }
+    .no { background: #dc2626; color: #fff; }
+    .card { border: 1px solid #333; border-radius: 10px; padding: 12px; margin: 10px 0; background: #1b1b1b; }
+    input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #222; color: #fff; box-sizing: border-box; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1 id="negozio">Minimarket</h1>
+  <div id="stato" class="badge">Caricamento...</div>
+  <p id="orari"></p>
+  <p id="indirizzo"></p>
+  <input id="cerca" placeholder="Cerca prodotto..." />
+  <div id="lista"></div>
+
+  <script>
+    const CSV_PRODOTTI = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRR_MCQaO8JaM1Ld7GASAM44627pqFtmg5mPKPbTXj6465vdKVruELKivpPjGFWFoc3OqQruGuZV1Hn/pub?gid=0&single=true&output=csv";
+    const CSV_CONFIG = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRR_MCQaO8JaM1Ld7GASAM44627pqFtmg5mPKPbTXj6465vdKVruELKivpPjGFWFoc3OqQruGuZV1Hn/pub?gid=1035775244&single=true&output=csv";
+
+    const parseCSV = t => t.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
+
+    async function init() {
+      const [pTxt, cTxt] = await Promise.all([
+        fetch(CSV_PRODOTTI).then(r => r.text()),
+        fetch(CSV_CONFIG).then(r => r.text())
+      ]);
+      const cfgRows = parseCSV(cTxt);
+      const cfg = Object.fromEntries(cfgRows[0].map((k, i) => [k, cfgRows[1]?.[i] || ""]));
+
+      document.getElementById("negozio").textContent = cfg.nome_negozio || "Minimarket";
+      document.getElementById("orari").textContent = cfg.orario_testo || "";
+      document.getElementById("indirizzo").textContent = cfg.indirizzo || "";
+
+      const statoEl = document.getElementById("stato");
+      const now = new Date();
+      const giorno = now.getDay(); // 0 = dom, ..., 6 = sab
+      const minuti = now.getHours() * 60 + now.getMinutes();
+      const apertura = 10 * 60; // 10:00
+      const chiusura = (giorno === 6) ? (11 * 60 + 30) : (23 * 60 + 30); // sab 11:30, altri 23:30
+      const aperto = minuti >= apertura && minuti < chiusura;
+      statoEl.textContent = aperto ? "APERTO" : "CHIUSO";
+      statoEl.className = "badge " + (aperto ? "ok" : "no");
+
+      const rows = parseCSV(pTxt).slice(1);
+      const headers = parseCSV(pTxt)[0];
+      const items = rows.map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] || ""])));
+
+      const lista = document.getElementById("lista");
+      const cerca = document.getElementById("cerca");
+      const render = () => {
+        const q = cerca.value.toLowerCase();
+        const filtrati = items.filter(x => (x.nome || "").toLowerCase().includes(q) || (x.categoria || "").toLowerCase().includes(q));
+        lista.innerHTML = filtrati.map(x => {
+          const disp = (x.disponibile || x["disponibilità"] || "").toLowerCase() === "si";
+          return `<div class="card"><strong>${x.nome}</strong> — ${x.prezzo}<br><small>${x.categoria} · ${disp ? "Disponibile" : "Esaurito"}</small></div>`;
+        }).join("");
+      };
+      cerca.oninput = render;
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>
